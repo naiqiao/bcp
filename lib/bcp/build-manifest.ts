@@ -20,7 +20,7 @@ function extraFactsToBcpFacts(extra: CustomBrandFact[]): BcpFactV1[] {
     id: row.id,
     kind: row.kind ?? "custom",
     statement: row.statement,
-    routing: { triggers: row.triggers },
+    routing: { intent: `icp:${row.segment}` },
   }));
 }
 

@@ -1,24 +1,30 @@
 import { parseBcpOverlayV1 } from "@/lib/bcp/schema";
 import type { CustomBrandFact } from "@/lib/bcp/types";
 
-const STORAGE_KEY = "bcp:overlay:v1:wati";
+const STORAGE_KEY = "bcp:overlay:v2:wati";
 
-/** Shipped default so pricing demo works before first edit. */
+/** Shipped defaults: ICP-structured rows (no triggers). */
 export const DEFAULT_EXTRA_FACTS: CustomBrandFact[] = [
   {
-    id: "seed-pricing",
+    id: "seed-saas-pricing",
+    segment: "saas",
     kind: "pricing",
-    triggers: [
-      "price",
-      "pricing",
-      "plan",
-      "plans",
-      "cost",
-      "subscription",
-      "billing",
-    ],
     statement:
       "Wati offers Starter, Growth, and Pro plans; Growth starts around USD $49 per month. See the live pricing page on wati.io for current tiers and features.",
+  },
+  {
+    id: "seed-d2c-marketing",
+    segment: "d2c",
+    kind: "marketing",
+    statement:
+      "For consumer brands, Wati helps run high-volume WhatsApp campaigns, opt-in broadcasts, and conversational checkout nudges with guardrails from the certified profile.",
+  },
+  {
+    id: "seed-healthcare-legal",
+    segment: "healthcare",
+    kind: "legal",
+    statement:
+      "Healthcare teams should only use patient engagement flows that comply with their region’s regulations; Wati’s certified facts describe approved channel use—never substitute for counsel.",
   },
 ];
 
@@ -39,7 +45,7 @@ export function loadOverlay(): CustomBrandFact[] {
 export function saveOverlay(facts: CustomBrandFact[]): void {
   if (typeof window === "undefined") return;
   const overlay = {
-    bcp_overlay_version: "1.0" as const,
+    bcp_overlay_version: "1.1" as const,
     brand_slug: "wati",
     updated_at: new Date().toISOString(),
     extra_facts: facts,

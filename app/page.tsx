@@ -12,9 +12,11 @@ import {
   DEMO_BRAND,
   type AiPlatform,
   type CustomBrandFact,
+  type IcpContext,
   generatePlatformAnswer,
   selectFactsForQuestion,
 } from "@/data/bcpRegistry";
+import { ICP_SEGMENT_LABELS, ICP_SEGMENTS } from "@/lib/bcp/types";
 import {
   DEFAULT_EXTRA_FACTS,
   loadOverlay,
@@ -47,6 +49,7 @@ export default function HomePage() {
   );
   const [answerGeneration, setAnswerGeneration] = useState(0);
   const [lastAskedQuestion, setLastAskedQuestion] = useState("");
+  const [icpContext, setIcpContext] = useState<IcpContext>("saas");
 
   const runDemo = useCallback(() => {
     const q = question.trim() || DEFAULT_DEMO_QUESTION;
@@ -56,7 +59,7 @@ export default function HomePage() {
     setAnswers(null);
 
     window.setTimeout(() => {
-      const facts = selectFactsForQuestion(q, DEMO_BRAND, customFacts);
+      const facts = selectFactsForQuestion(q, DEMO_BRAND, customFacts, icpContext);
       const next: Record<AiPlatform, string> = {
         chatgpt: generatePlatformAnswer("chatgpt", q, facts),
         gemini: generatePlatformAnswer("gemini", q, facts),
@@ -66,7 +69,7 @@ export default function HomePage() {
       setAnswerGeneration((n) => n + 1);
       setLoading(false);
     }, 600);
-  }, [question, customFacts]);
+  }, [question, customFacts, icpContext]);
 
   return (
     <div className="relative overflow-hidden">
@@ -136,13 +139,43 @@ export default function HomePage() {
             />
 
             <div className="rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-xl shadow-slate-200/40 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90 dark:shadow-none sm:p-8">
+              <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+                <div className="min-w-0 flex-1">
+                  <label
+                    htmlFor="icp-context"
+                    className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
+                  >
+                    Audience (ICP) for this run
+                  </label>
+                  <select
+                    id="icp-context"
+                    value={icpContext}
+                    disabled={loading}
+                    onChange={(e) =>
+                      setIcpContext(e.target.value as IcpContext)
+                    }
+                    className="w-full max-w-md rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none ring-slate-400/30 focus:ring-2 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                  >
+                    <option value="all">All ICPs (merge overlay rows)</option>
+                    {ICP_SEGMENTS.map((s) => (
+                      <option key={s} value={s}>
+                        {ICP_SEGMENT_LABELS[s]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
               <DemoQuestionBox
                 value={question}
                 onChange={setQuestion}
                 disabled={loading}
               />
               <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                Tip: try{" "}
+                Tip: choose{" "}
+                <span className="font-medium text-slate-700 dark:text-slate-200">
+                  SaaS
+                </span>{" "}
+                as audience, then try{" "}
                 <button
                   type="button"
                   className="font-medium text-slate-700 underline decoration-slate-300 underline-offset-2 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
@@ -152,9 +185,13 @@ export default function HomePage() {
                     )
                   }
                 >
-                  How much does Wati cost, and how should I pick a plan?
+                  this pricing question
                 </button>{" "}
-                — it uses your certified pricing fact when triggers match.
+                — answers use the certified row with kind{" "}
+                <span className="font-medium text-slate-700 dark:text-slate-200">
+                  Pricing
+                </span>{" "}
+                for that ICP.
               </p>
               <div className="mt-4 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs text-slate-500 dark:text-slate-400">

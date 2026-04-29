@@ -6,7 +6,10 @@ export type {
   BcpOverlayV1,
   BrandManifestV1,
   CustomBrandFact,
+  IcpContext,
+  IcpSegment,
 } from "@/lib/bcp/types";
+export { ICP_SEGMENT_LABELS, ICP_SEGMENTS } from "@/lib/bcp/types";
 
 export { canonicalJsonStringify, stableSortKeys } from "@/lib/bcp/canonical-json";
 export {

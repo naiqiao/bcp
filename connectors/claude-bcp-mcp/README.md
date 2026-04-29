@@ -5,7 +5,7 @@ Stdio MCP server that lets **Claude Desktop** (or any MCP client) call your BCP 
 | Tool | HTTP |
 |------|------|
 | `bcp_get_brand_manifest` | `GET /api/bcp/{brand}/manifest` |
-| `bcp_resolve_brand_question` | `POST /api/bcp/{brand}/resolve` |
+| `bcp_resolve_brand_question` | `POST /api/bcp/{brand}/resolve` (`icp_context`, `extra_facts` with `segment` + `statement`, optional `kind`) |
 
 ## Prerequisite
 
@@ -54,4 +54,4 @@ Restart Claude Desktop after editing the config.
 ## Notes
 
 - The demo API currently supports brand slug **`wati`** only.
-- `extra_facts` in `bcp_resolve_brand_question` matches the web UI “Certified facts” overlay so Claude can answer pricing when you pass the same rows the browser would use.
+- Overlay rows are **ICP-segmented** (SaaS, D2C, Healthcare, …): each row has `segment`, `statement`, and optional `kind` (use `pricing` for plan/cost facts). Pass `icp_context` to mirror the web “Audience (ICP)” selector.

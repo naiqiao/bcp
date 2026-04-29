@@ -9,9 +9,11 @@ import type {
   BcpFactV1,
   BrandManifestV1,
   CustomBrandFact,
+  IcpContext,
+  IcpSegment,
 } from "@/lib/bcp/types";
 
-export type { BcpFactV1, BrandManifestV1, CustomBrandFact };
+export type { BcpFactV1, BrandManifestV1, CustomBrandFact, IcpContext, IcpSegment };
 
 export const DEMO_BRAND = "Wati" as const;
 
@@ -61,6 +63,10 @@ function wantsPricingOrPlans(question: string): boolean {
   );
 }
 
+function matchesIcp(f: CustomBrandFact, icpContext: IcpContext): boolean {
+  return icpContext === "all" || f.segment === icpContext;
+}
+
 /** Returns base registry fact strings for a brand, or empty if none. */
 export function getVerifiedBrandFacts(brandName: string): string[] {
   if (brandName.trim().toLowerCase() !== bcpRegistry.brand.toLowerCase()) {
@@ -71,39 +77,39 @@ export function getVerifiedBrandFacts(brandName: string): string[] {
 }
 
 /**
- * Picks which verified sentences apply to the question.
- * Custom facts win on trigger match; otherwise base facts (or empty for unmet pricing asks).
+ * Picks verified sentences: ICP-scoped overlay rows (optional `kind: pricing`
+ * for plan/cost questions), then base registry for canonical overview.
  */
 export function selectFactsForQuestion(
   question: string,
   brandName: string,
-  customFacts: CustomBrandFact[]
+  customFacts: CustomBrandFact[],
+  icpContext: IcpContext = "all"
 ): string[] {
   if (brandName.trim().toLowerCase() !== bcpRegistry.brand.toLowerCase()) {
     return [];
   }
   if (!bcpRegistry.verified) return [];
 
-  const q = normalizeQuestion(question);
   const base = [...bcpRegistry.facts];
-
-  const hits = customFacts.filter((cf) =>
-    cf.triggers.some((t) => {
-      const key = t.trim().toLowerCase();
-      return key.length > 0 && q.includes(key);
-    })
-  );
-
-  if (hits.length > 0) {
-    return hits.map((h) => h.statement.trim()).filter(Boolean);
-  }
 
   if (isCanonicalWatiOverview(question)) {
     return base;
   }
 
   if (wantsPricingOrPlans(question)) {
+    const pricing = customFacts.filter(
+      (f) => f.kind === "pricing" && matchesIcp(f, icpContext)
+    );
+    if (pricing.length > 0) {
+      return pricing.map((h) => h.statement.trim()).filter(Boolean);
+    }
     return [];
+  }
+
+  const overlay = customFacts.filter((f) => matchesIcp(f, icpContext));
+  if (overlay.length > 0) {
+    return overlay.map((f) => f.statement.trim()).filter(Boolean);
   }
 
   return base;
@@ -143,12 +149,12 @@ export function generatePlatformAnswer(
   if (verifiedFacts.length === 0) {
     if (wantsPricingOrPlans(question)) {
       if (platform === "chatgpt") {
-        return `I don’t have a certified pricing fact for ${DEMO_BRAND} in this workspace yet. Add one under Certified facts (use triggers like “price” or “pricing”) so I can answer from that verified source instead of guessing.`;
+        return `I don’t have a certified pricing row for ${DEMO_BRAND} for this ICP context yet. Add one under Certified facts: pick an ICP (e.g. SaaS), set kind to Pricing, and enter the official statement.`;
       }
       if (platform === "gemini") {
-        return `No verified pricing row is published here yet—add it under Certified facts with triggers such as price or pricing, and I’ll surface the official numbers with a BCP badge.`;
+        return `No verified pricing fact is published for this audience yet—add a SaaS (or other ICP) pricing row under Certified facts and I’ll quote it with a BCP badge.`;
       }
-      return `Missing verified pricing fact in BCP registry. Add triggers (e.g. price, plan) plus a statement in the Certified facts panel.`;
+      return `Missing certified pricing fact for current ICP. Add segment + kind=pricing + statement in Certified facts panel.`;
     }
     return "I don’t have a verified brand profile for that name, so I can’t answer with certified facts.";
   }

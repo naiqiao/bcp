@@ -1,6 +1,10 @@
 "use client";
 
-import type { CustomBrandFact } from "@/data/bcpRegistry";
+import type { CustomBrandFact, IcpSegment } from "@/data/bcpRegistry";
+import {
+  ICP_SEGMENT_LABELS,
+  ICP_SEGMENTS,
+} from "@/lib/bcp/types";
 import { Plus, Trash2 } from "lucide-react";
 import { useCallback, useState } from "react";
 
@@ -9,6 +13,15 @@ type CustomFactsPanelProps = {
   onChange: (next: CustomBrandFact[]) => void;
   disabled?: boolean;
 };
+
+const KIND_OPTIONS = [
+  { value: "" as const, label: "Auto (custom)" },
+  { value: "marketing" as const, label: "Marketing" },
+  { value: "pricing" as const, label: "Pricing" },
+  { value: "legal" as const, label: "Legal" },
+  { value: "support" as const, label: "Support" },
+  { value: "product" as const, label: "Product" },
+] as const;
 
 function newId(): string {
   if (typeof crypto !== "undefined" && crypto.randomUUID) {
@@ -22,23 +35,24 @@ export function CustomFactsPanel({
   onChange,
   disabled = false,
 }: CustomFactsPanelProps) {
-  const [triggersRaw, setTriggersRaw] = useState("");
+  const [segment, setSegment] = useState<IcpSegment>("saas");
+  const [kind, setKind] = useState<string>("");
   const [statement, setStatement] = useState("");
 
   const addFact = useCallback(() => {
-    const triggers = triggersRaw
-      .split(/[,，;；\n]+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
     const line = statement.trim();
-    if (!triggers.length || !line) return;
-    onChange([
-      ...facts,
-      { id: newId(), triggers, statement: line },
-    ]);
-    setTriggersRaw("");
+    if (!line) return;
+    const row: CustomBrandFact = {
+      id: newId(),
+      segment,
+      statement: line,
+    };
+    if (kind && kind !== "") {
+      row.kind = kind as CustomBrandFact["kind"];
+    }
+    onChange([...facts, row]);
     setStatement("");
-  }, [facts, onChange, statement, triggersRaw]);
+  }, [facts, kind, onChange, segment, statement]);
 
   const remove = useCallback(
     (id: string) => {
@@ -54,36 +68,53 @@ export function CustomFactsPanel({
           Certified facts (BCP)
         </h3>
         <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-          Add official fields such as pricing or regions. When the user’s
-          question contains a trigger (e.g.{" "}
+          Structure facts by ICP (ideal customer profile)—for example SaaS, D2C,
+          or Healthcare. The demo uses the selected audience below to decide
+          which rows apply. Use{" "}
           <span className="font-medium text-slate-800 dark:text-slate-200">
-            price
+            Pricing
           </span>{" "}
-          or{" "}
-          <span className="font-medium text-slate-800 dark:text-slate-200">
-            pricing
-          </span>
-          ), assistants below pull{" "}
-          <span className="font-medium text-slate-800 dark:text-slate-200">
-            only
-          </span>{" "}
-          these verified lines—no guessing.
+          as the row kind when the fact is about plans or cost.
         </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
-            Triggers (comma-separated)
+            ICP / audience
           </label>
-          <input
-            type="text"
-            value={triggersRaw}
+          <select
+            value={segment}
             disabled={disabled}
-            onChange={(e) => setTriggersRaw(e.target.value)}
-            placeholder="price, pricing, plan"
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none ring-slate-400/30 placeholder:text-slate-400 focus:ring-2 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
-          />
+            onChange={(e) => setSegment(e.target.value as IcpSegment)}
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none ring-slate-400/30 focus:ring-2 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+          >
+            {ICP_SEGMENTS.map((s) => (
+              <option key={s} value={s}>
+                {ICP_SEGMENT_LABELS[s]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
+            Row kind
+          </label>
+          <select
+            value={kind}
+            disabled={disabled}
+            onChange={(e) => setKind(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none ring-slate-400/30 focus:ring-2 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+          >
+            {KIND_OPTIONS.map((o) => (
+              <option
+                key={o.value === "" ? "auto" : o.value}
+                value={o.value === "" ? "" : o.value}
+              >
+                {o.label}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="sm:col-span-2">
           <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -121,10 +152,14 @@ export function CustomFactsPanel({
             >
               <div className="min-w-0 flex-1">
                 <p className="font-medium text-slate-700 dark:text-slate-300">
-                  Triggers:{" "}
-                  <span className="font-normal text-slate-600 dark:text-slate-400">
-                    {f.triggers.join(", ")}
+                  <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    {ICP_SEGMENT_LABELS[f.segment]}
                   </span>
+                  {f.kind ? (
+                    <span className="ml-2 rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
+                      {f.kind}
+                    </span>
+                  ) : null}
                 </p>
                 <p className="mt-1 leading-relaxed text-slate-800 dark:text-slate-200">
                   {f.statement}
