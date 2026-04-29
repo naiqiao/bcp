@@ -6,10 +6,15 @@ export type {
   BcpOverlayV1,
   BrandManifestV1,
   CustomBrandFact,
-  IcpContext,
-  IcpSegment,
+  FactTopic,
 } from "@/lib/bcp/types";
-export { ICP_SEGMENT_LABELS, ICP_SEGMENTS } from "@/lib/bcp/types";
+export { FACT_TOPIC_LABELS, FACT_TOPICS } from "@/lib/bcp/types";
+
+export {
+  classifyCertifiedStatement,
+  inferTopicsFromQuestion,
+  questionWantsPriceFact,
+} from "@/lib/bcp/certified-topics";
 
 export { canonicalJsonStringify, stableSortKeys } from "@/lib/bcp/canonical-json";
 export {

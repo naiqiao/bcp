@@ -5,15 +5,14 @@
  * Canonical storage model lives under `lib/bcp/` (manifest v1, overlay, digest).
  */
 
-import type {
-  BcpFactV1,
-  BrandManifestV1,
-  CustomBrandFact,
-  IcpContext,
-  IcpSegment,
-} from "@/lib/bcp/types";
+import type { BcpFactV1, BrandManifestV1, CustomBrandFact } from "@/lib/bcp/types";
+import {
+  inferTopicsFromQuestion,
+  questionWantsPriceFact,
+} from "@/lib/bcp/certified-topics";
 
-export type { BcpFactV1, BrandManifestV1, CustomBrandFact, IcpContext, IcpSegment };
+export type { BcpFactV1, BrandManifestV1, CustomBrandFact };
+export type { FactTopic } from "@/lib/bcp/certified-topics";
 
 export const DEMO_BRAND = "Wati" as const;
 
@@ -57,16 +56,6 @@ export function isCanonicalWatiOverview(question: string): boolean {
   );
 }
 
-function wantsPricingOrPlans(question: string): boolean {
-  return /price|pricing|cost|plan|plans|how\s+much|subscription|fee|billing|\u4ef7\u683c|\u5957\u9910|\u591a\u5c11\u94b1|\u6708\u8d39|\u5e74\u8d39|\u8ba2\u9605/i.test(
-    normalizeQuestion(question)
-  );
-}
-
-function matchesIcp(f: CustomBrandFact, icpContext: IcpContext): boolean {
-  return icpContext === "all" || f.segment === icpContext;
-}
-
 /** Returns base registry fact strings for a brand, or empty if none. */
 export function getVerifiedBrandFacts(brandName: string): string[] {
   if (brandName.trim().toLowerCase() !== bcpRegistry.brand.toLowerCase()) {
@@ -77,14 +66,13 @@ export function getVerifiedBrandFacts(brandName: string): string[] {
 }
 
 /**
- * Picks verified sentences: ICP-scoped overlay rows (optional `kind: pricing`
- * for plan/cost questions), then base registry for canonical overview.
+ * Picks verified sentences: match user question topics to overlay `topic`,
+ * else base registry for canonical overview.
  */
 export function selectFactsForQuestion(
   question: string,
   brandName: string,
-  customFacts: CustomBrandFact[],
-  icpContext: IcpContext = "all"
+  customFacts: CustomBrandFact[]
 ): string[] {
   if (brandName.trim().toLowerCase() !== bcpRegistry.brand.toLowerCase()) {
     return [];
@@ -97,19 +85,18 @@ export function selectFactsForQuestion(
     return base;
   }
 
-  if (wantsPricingOrPlans(question)) {
-    const pricing = customFacts.filter(
-      (f) => f.kind === "pricing" && matchesIcp(f, icpContext)
-    );
-    if (pricing.length > 0) {
-      return pricing.map((h) => h.statement.trim()).filter(Boolean);
-    }
-    return [];
+  const topics = inferTopicsFromQuestion(question);
+  if (topics.length === 0) {
+    return base;
   }
 
-  const overlay = customFacts.filter((f) => matchesIcp(f, icpContext));
-  if (overlay.length > 0) {
-    return overlay.map((f) => f.statement.trim()).filter(Boolean);
+  const hits = customFacts.filter((f) => topics.includes(f.topic));
+  if (hits.length > 0) {
+    return hits.map((h) => h.statement.trim()).filter(Boolean);
+  }
+
+  if (questionWantsPriceFact(question)) {
+    return [];
   }
 
   return base;
@@ -147,14 +134,14 @@ export function generatePlatformAnswer(
   verifiedFacts: string[]
 ): string {
   if (verifiedFacts.length === 0) {
-    if (wantsPricingOrPlans(question)) {
+    if (questionWantsPriceFact(question)) {
       if (platform === "chatgpt") {
-        return `I don’t have a certified pricing row for ${DEMO_BRAND} for this ICP context yet. Add one under Certified facts: pick an ICP (e.g. SaaS), set kind to Pricing, and enter the official statement.`;
+        return `I don’t have a certified price fact for ${DEMO_BRAND} yet. Paste one official sentence under Certified facts—the demo will tag it as Price and sync it to every assistant below.`;
       }
       if (platform === "gemini") {
-        return `No verified pricing fact is published for this audience yet—add a SaaS (or other ICP) pricing row under Certified facts and I’ll quote it with a BCP badge.`;
+        return `No verified price line is on file yet. Add a single certified sentence in Certified facts; we’ll label it Price and every platform will pull it when shoppers ask about cost.`;
       }
-      return `Missing certified pricing fact for current ICP. Add segment + kind=pricing + statement in Certified facts panel.`;
+      return `Missing certified price fact. Add one sentence in Certified facts (auto-tagged Price).`;
     }
     return "I don’t have a verified brand profile for that name, so I can’t answer with certified facts.";
   }

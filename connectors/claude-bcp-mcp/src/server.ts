@@ -28,38 +28,29 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   }
 }
 
-const icpSegmentSchema = z.enum([
-  "saas",
-  "d2c",
-  "healthcare",
-  "enterprise",
-  "ecommerce",
+const factTopicSchema = z.enum([
+  "price",
+  "return_policy",
+  "shipping",
+  "warranty",
+  "product",
+  "support",
+  "legal",
+  "compliance",
   "general",
 ]);
 
-const icpContextSchema = z.union([icpSegmentSchema, z.literal("all")]);
-
 const extraFactSchema = z.object({
   id: z.string().min(1),
-  segment: icpSegmentSchema,
+  topic: factTopicSchema,
   statement: z.string().min(1),
-  kind: z
-    .enum([
-      "marketing",
-      "pricing",
-      "legal",
-      "support",
-      "product",
-      "custom",
-    ])
-    .optional(),
 });
 
 const server = new McpServer(
   { name: "bcp-connector", version: "1.0.0" },
   {
     instructions:
-      "For Wati brand questions, call bcp_resolve_brand_question with the user question, optional icp_context (audience: saas | d2c | healthcare | enterprise | ecommerce | general | all), and optional extra_facts (each row: id, segment, statement, optional kind). Use kind pricing for plan/cost facts. Use bcp_get_brand_manifest for the public manifest. Never invent pricing.",
+      "For Wati, call bcp_resolve_brand_question with the user question and optional extra_facts: each row is { id, topic, statement } where topic is one of price, return_policy, shipping, warranty, product, support, legal, compliance, general. One sentence per row. Use bcp_get_brand_manifest for the public manifest.",
   }
 );
 
@@ -93,29 +84,25 @@ server.registerTool(
   {
     title: "Resolve question with BCP",
     description:
-      "Returns verified fact strings for the question using ICP-scoped overlay rows (optional kind pricing for cost questions), then base registry.",
+      "Returns verified fact strings by matching question intent to each row's topic (price, return_policy, …), then base registry.",
     inputSchema: {
       brand: z.enum(["wati"]),
       question: z.string().min(1).describe("End-user question."),
-      icp_context: icpContextSchema
-        .optional()
-        .describe("Audience filter: ICP segment or all."),
       extra_facts: z
         .array(extraFactSchema)
         .optional()
         .describe(
-          "Session overlay facts (id, segment, statement, optional kind). Same shape as BCP overlay extra_facts."
+          "Session overlay: one sentence per row with topic tag (same as web Certified facts)."
         ),
     },
   },
-  async ({ brand, question, extra_facts, icp_context }) => {
+  async ({ brand, question, extra_facts }) => {
     const data = await fetchJson<unknown>(`/api/bcp/${brand}/resolve`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         question,
         extra_facts: extra_facts ?? [],
-        icp_context: icp_context ?? "all",
       }),
     });
     return {

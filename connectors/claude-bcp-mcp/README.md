@@ -5,7 +5,7 @@ Stdio MCP server that lets **Claude Desktop** (or any MCP client) call your BCP 
 | Tool | HTTP |
 |------|------|
 | `bcp_get_brand_manifest` | `GET /api/bcp/{brand}/manifest` |
-| `bcp_resolve_brand_question` | `POST /api/bcp/{brand}/resolve` (`icp_context`, `extra_facts` with `segment` + `statement`, optional `kind`) |
+| `bcp_resolve_brand_question` | `POST /api/bcp/{brand}/resolve` (`extra_facts`: `{ id, topic, statement }[]`) |
 
 ## Prerequisite
 
@@ -54,4 +54,4 @@ Restart Claude Desktop after editing the config.
 ## Notes
 
 - The demo API currently supports brand slug **`wati`** only.
-- Overlay rows are **ICP-segmented** (SaaS, D2C, Healthcare, …): each row has `segment`, `statement`, and optional `kind` (use `pricing` for plan/cost facts). Pass `icp_context` to mirror the web “Audience (ICP)” selector.
+- Overlay rows are **topic-tagged** (price, return_policy, product, …): one certified sentence per row. The resolver matches shopper questions to those topics and returns the right statements to every assistant.

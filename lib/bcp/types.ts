@@ -10,29 +10,11 @@
  * assistants only consume the verified fact rows after verification at the edge.
  */
 
+import type { FactTopic } from "@/lib/bcp/certified-topics";
+
+export { FACT_TOPIC_LABELS, FACT_TOPICS, type FactTopic } from "@/lib/bcp/certified-topics";
+
 export type BcpManifestVersion = "1.0";
-
-export const ICP_SEGMENTS = [
-  "saas",
-  "d2c",
-  "healthcare",
-  "enterprise",
-  "ecommerce",
-  "general",
-] as const;
-
-export type IcpSegment = (typeof ICP_SEGMENTS)[number];
-
-export type IcpContext = IcpSegment | "all";
-
-export const ICP_SEGMENT_LABELS: Record<IcpSegment, string> = {
-  saas: "SaaS",
-  d2c: "D2C",
-  healthcare: "Healthcare",
-  enterprise: "Enterprise",
-  ecommerce: "E-commerce",
-  general: "General / other",
-};
 
 export type BcpFactKind =
   | "marketing"
@@ -52,7 +34,7 @@ export type BcpFactV1 = {
   i18n?: Record<string, { statement: string }>;
   routing?: {
     triggers?: string[];
-    /** e.g. `icp:saas` for overlay facts keyed by ICP. */
+    /** e.g. `topic:price` for classified overlay rows. */
     intent?: string;
   };
   /** ISO 8601 — fact valid on/after this instant. */
@@ -88,19 +70,17 @@ export type BrandManifestV1 = {
 
 /** Smaller blob for browser / operator edits (overlay on top of shipped base manifest). */
 export type BcpOverlayV1 = {
-  bcp_overlay_version: "1.1";
+  bcp_overlay_version: "1.2";
   brand_slug: string;
   updated_at: string;
   extra_facts: CustomBrandFact[];
 };
 
 /**
- * One certified fact row in the overlay — keyed by ICP / audience segment (no triggers).
+ * One user-supplied certified sentence, auto-tagged with a topic (price, return policy, …).
  */
 export type CustomBrandFact = {
   id: string;
-  segment: IcpSegment;
+  topic: FactTopic;
   statement: string;
-  /** Optional row type; use `pricing` so pricing-style questions resolve to this row. */
-  kind?: BcpFactKind;
 };

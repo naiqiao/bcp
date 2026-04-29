@@ -1,4 +1,5 @@
-import type { BrandManifestV1, BcpFactV1, CustomBrandFact } from "@/lib/bcp/types";
+import type { BrandManifestV1, BcpFactKind, BcpFactV1, CustomBrandFact } from "@/lib/bcp/types";
+import type { FactTopic } from "@/lib/bcp/certified-topics";
 import { attachIntegrityDigest } from "@/lib/bcp/digest";
 import { bcpRegistry, DEMO_BRAND } from "@/data/bcpRegistry";
 
@@ -15,12 +16,31 @@ function baseFactsFromRegistry(): BcpFactV1[] {
   }));
 }
 
+function topicToKind(topic: FactTopic): BcpFactKind {
+  switch (topic) {
+    case "price":
+      return "pricing";
+    case "return_policy":
+    case "warranty":
+    case "legal":
+    case "compliance":
+      return "legal";
+    case "support":
+      return "support";
+    case "product":
+    case "shipping":
+      return "product";
+    default:
+      return "custom";
+  }
+}
+
 function extraFactsToBcpFacts(extra: CustomBrandFact[]): BcpFactV1[] {
   return extra.map((row) => ({
     id: row.id,
-    kind: row.kind ?? "custom",
+    kind: topicToKind(row.topic),
     statement: row.statement,
-    routing: { intent: `icp:${row.segment}` },
+    routing: { intent: `topic:${row.topic}` },
   }));
 }
 

@@ -23,16 +23,7 @@
       "kind": "pricing",
       "statement": "Wati offers Starter, Growth, and Pro plans; Growth starts around USD $49 per month. See the live pricing page on wati.io for current tiers and features.",
       "routing": {
-        "intent": "pricing",
-        "triggers": [
-          "price",
-          "pricing",
-          "plan",
-          "plans",
-          "cost",
-          "subscription",
-          "billing"
-        ]
+        "intent": "topic:price"
       }
     }
   ]

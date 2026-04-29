@@ -9,12 +9,15 @@ const BcpFactKindSchema = z.enum([
   "custom",
 ]);
 
-const IcpSegmentSchema = z.enum([
-  "saas",
-  "d2c",
-  "healthcare",
-  "enterprise",
-  "ecommerce",
+const FactTopicSchema = z.enum([
+  "price",
+  "return_policy",
+  "shipping",
+  "warranty",
+  "product",
+  "support",
+  "legal",
+  "compliance",
   "general",
 ]);
 
@@ -61,15 +64,12 @@ export const BrandManifestV1Schema = z.object({
 
 export const CustomBrandFactSchema = z.object({
   id: z.string().min(1),
-  segment: IcpSegmentSchema,
+  topic: FactTopicSchema,
   statement: z.string().min(1),
-  kind: BcpFactKindSchema.optional(),
 });
 
-export const IcpContextSchema = z.union([IcpSegmentSchema, z.literal("all")]);
-
 export const BcpOverlayV1Schema = z.object({
-  bcp_overlay_version: z.literal("1.1"),
+  bcp_overlay_version: z.literal("1.2"),
   brand_slug: z.string().min(1),
   updated_at: z.string().min(1),
   extra_facts: z.array(CustomBrandFactSchema),
