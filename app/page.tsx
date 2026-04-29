@@ -79,7 +79,7 @@ export default function HomePage() {
         aria-hidden
       />
 
-      <main className="relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 lg:px-8 lg:pt-20">
+      <main className="relative mx-auto max-w-[min(100%,88rem)] px-4 pb-16 pt-14 sm:px-6 lg:px-8 lg:pt-20">
         {/* Hero */}
         <header className="mx-auto max-w-3xl text-center">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/80 px-3 py-1 text-xs font-medium text-slate-600 shadow-sm backdrop-blur dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-300">
@@ -112,7 +112,7 @@ export default function HomePage() {
         </section>
 
         {/* Interactive demo */}
-        <section className="mx-auto mt-20 max-w-6xl">
+        <section className="mx-auto mt-20 max-w-[min(100%,88rem)]">
           <div className="text-center">
             <h2 className="font-display text-2xl italic text-slate-900 dark:text-white">
               Try the demo
@@ -122,7 +122,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="mt-6 flex flex-col gap-3">
             {PLATFORMS.map((p) => (
               <PlatformCard key={p} platform={p} variant="static" />
             ))}
@@ -147,10 +147,12 @@ export default function HomePage() {
                   type="button"
                   className="font-medium text-slate-700 underline decoration-slate-300 underline-offset-2 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                   onClick={() =>
-                    setQuestion("Wati 的价格是多少？套餐怎么选？")
+                    setQuestion(
+                      "How much does Wati cost, and how should I pick a plan?"
+                    )
                   }
                 >
-                  Wati 的价格是多少？套餐怎么选？
+                  How much does Wati cost, and how should I pick a plan?
                 </button>{" "}
                 — it uses your certified pricing fact when triggers match.
               </p>
@@ -183,7 +185,7 @@ export default function HomePage() {
               <h3 className="mb-4 text-center text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Responses
               </h3>
-              <div className="grid gap-6 lg:grid-cols-3">
+              <div className="flex flex-col gap-10">
                 {PLATFORMS.map((p) =>
                   loading ? (
                     <AnswerSkeleton key={p} platform={p} />

@@ -8,9 +8,17 @@ export const DEFAULT_EXTRA_FACTS: CustomBrandFact[] = [
   {
     id: "seed-pricing",
     kind: "pricing",
-    triggers: ["价格", "pricing", "plan", "套餐", "多少钱", "月费", "年费"],
+    triggers: [
+      "price",
+      "pricing",
+      "plan",
+      "plans",
+      "cost",
+      "subscription",
+      "billing",
+    ],
     statement:
-      "Wati 提供 Starter、Growth、Pro 等套餐；Growth 档约 49 美元/月起，具体价格与功能以官网实时页面为准。",
+      "Wati offers Starter, Growth, and Pro plans; Growth starts around USD $49 per month. See the live pricing page on wati.io for current tiers and features.",
   },
 ];
 

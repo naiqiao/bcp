@@ -56,7 +56,7 @@ export function isCanonicalWatiOverview(question: string): boolean {
 }
 
 function wantsPricingOrPlans(question: string): boolean {
-  return /price|pricing|cost|plan|套餐|价格|多少钱|月费|年费|订阅|how\s+much|subscription|fee|billing/i.test(
+  return /price|pricing|cost|plan|plans|how\s+much|subscription|fee|billing|\u4ef7\u683c|\u5957\u9910|\u591a\u5c11\u94b1|\u6708\u8d39|\u5e74\u8d39|\u8ba2\u9605/i.test(
     normalizeQuestion(question)
   );
 }
@@ -143,12 +143,12 @@ export function generatePlatformAnswer(
   if (verifiedFacts.length === 0) {
     if (wantsPricingOrPlans(question)) {
       if (platform === "chatgpt") {
-        return `I don’t have a certified pricing fact for ${DEMO_BRAND} in this workspace yet. If you add one in the “Certified facts” box (with triggers like “价格” or “pricing”), I can answer from that verified source instead of guessing.`;
+        return `I don’t have a certified pricing fact for ${DEMO_BRAND} in this workspace yet. Add one under Certified facts (use triggers like “price” or “pricing”) so I can answer from that verified source instead of guessing.`;
       }
       if (platform === "gemini") {
-        return `No verified pricing row is published here yet—add it under Certified facts with triggers such as 价格 or pricing, and I’ll surface the official numbers with a BCP badge.`;
+        return `No verified pricing row is published here yet—add it under Certified facts with triggers such as price or pricing, and I’ll surface the official numbers with a BCP badge.`;
       }
-      return `Missing verified pricing fact in BCP registry. Action: add triggers (e.g. 价格, plan) + statement in Certified facts panel.`;
+      return `Missing verified pricing fact in BCP registry. Add triggers (e.g. price, plan) plus a statement in the Certified facts panel.`;
     }
     return "I don’t have a verified brand profile for that name, so I can’t answer with certified facts.";
   }

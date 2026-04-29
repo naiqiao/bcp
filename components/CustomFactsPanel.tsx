@@ -57,7 +57,7 @@ export function CustomFactsPanel({
           Add official fields such as pricing or regions. When the user’s
           question contains a trigger (e.g.{" "}
           <span className="font-medium text-slate-800 dark:text-slate-200">
-            价格
+            price
           </span>{" "}
           or{" "}
           <span className="font-medium text-slate-800 dark:text-slate-200">
@@ -81,7 +81,7 @@ export function CustomFactsPanel({
             value={triggersRaw}
             disabled={disabled}
             onChange={(e) => setTriggersRaw(e.target.value)}
-            placeholder="价格, pricing, plan"
+            placeholder="price, pricing, plan"
             className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none ring-slate-400/30 placeholder:text-slate-400 focus:ring-2 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"
           />
         </div>
