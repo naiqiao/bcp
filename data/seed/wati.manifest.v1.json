@@ -1,0 +1,31 @@
+{
+  "bcp_manifest_version": "1.0",
+  "brand": {
+    "slug": "wati",
+    "display_name": "Wati"
+  },
+  "published_at": "2026-04-29T00:00:00.000Z",
+  "facts": [
+    {
+      "id": "bcp:wati:seed:base:0",
+      "kind": "marketing",
+      "statement": "Wati is an AI-powered business messaging and customer engagement platform.",
+      "routing": { "intent": "general" }
+    },
+    {
+      "id": "bcp:wati:seed:base:1",
+      "kind": "marketing",
+      "statement": "Wati helps businesses communicate with customers across channels such as WhatsApp, Instagram, Messenger, RCS, and SMS.",
+      "routing": { "intent": "general" }
+    },
+    {
+      "id": "bcp:wati:seed:pricing:demo",
+      "kind": "pricing",
+      "statement": "Wati 提供 Starter、Growth、Pro 等套餐；Growth 档约 49 美元/月起，具体价格与功能以官网实时页面为准。",
+      "routing": {
+        "intent": "pricing",
+        "triggers": ["价格", "pricing", "plan", "套餐", "多少钱", "月费", "年费"]
+      }
+    }
+  ]
+}
